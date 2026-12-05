@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Recuperar Contraseña - DivinaCita</title>
+    <link rel="icon" href="imagenes/icon.ico" type="image/x-icon">
+    <style>
+        body {
+            margin: 0:
+            padding: 0;
+            background-image: url('imagenes/salon.jpg');
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .recuperar-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px 50px;
+            border-radius: 10px;
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        .recuperar-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .recuperar-container input, .recuperar-container button {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .recuperar-container button {
+            background-color: #d472d4;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .recuperar-container button:hover {
+            background-color: #b45fb4;
+        }
+
+        .link-login {
+            display: block;
+            margin-top: 15px;
+            text-decoration: none;
+            color: #0b0b0b;
+            font-size: 14px;
+        }
+
+        .link-login:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="recuperar-container">
+        <h2>Recuperar Contraseña</h2>
+        <form action="enviar_token.php" method="POST">
+            <input type="email" name="correo" placeholder="Ingresa tu correo" required>
+            <button type="submit">Enviar código</button>
+        </form>
+        <a href="index.php" class="link-login">Volver al inicio de sesión</a>
+    </div>
+</body>
+</html>

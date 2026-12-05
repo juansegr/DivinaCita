@@ -1,0 +1,110 @@
+
+// index.php - Página de login y receptor de mensajes desde otras páginas
+session_start();
+
+
+// Tomar mensaje de sesión (si existe)
+$mensaje = $_SESSION['mensaje'] ?? '';
+$exito = $_SESSION['exito'] ?? null;
+
+// Limpiar sesión para que el mensaje no vuelva a aparecer en recargas
+unset($_SESSION['mensaje'], $_SESSION['exito']);
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>DivinaCita - Iniciar sesión</title>
+    <link rel="icon" href="imagenes/icon.ico" type="image/x-icon">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('imagenes/salon.jpg');
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.97);
+            padding: 30px 40px;
+            border-radius: 10px;
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+        }
+        .login-container h2 { margin-bottom: 18px; }
+        .login-container input, .login-container button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+        .login-container button {
+            background-color: #d472d4;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-registrar {
+            display: block;
+            margin: 8px auto 0;
+            padding: 8px 14px;
+            width: 60%;
+            background-color: #d472d4;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 700;
+            border: none;
+        }
+        .flash-inline {
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .flash-success { background:#e8f7ed; color:#155724; border:1px solid #c7e9d1; }
+        .flash-error   { background:#fdecea; color:#721c24; border:1px solid #f5c6c6; }
+    </style>
+</head>
+<body>
+    <div class="login-container" role="main">
+        <h2>Inicio de sesión</h2>
+
+        <!-- Mensaje en la misma página (inline) -->
+        <?php if (!empty($mensaje)): ?>
+            <div class="flash-inline <?php echo $exito ? 'flash-success' : 'flash-error'; ?>">
+                <?php echo htmlspecialchars($mensaje, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="login.php" autocomplete="off">
+            <input type="text" name="correo" placeholder="Correo electrónico" required>
+            <input type="password" name="clave" placeholder="Contraseña" required>
+            <button type="submit">Ingresar</button>
+        </form>
+
+        <a href="enviar_token.php" style="display:block;margin-top:8px;color:#111;text-decoration:underline;">¿Olvidaste tu contraseña?</a>
+        <a href="registrar.php" class="btn-registrar">Crea cuenta nueva</a>
+    </div>
+
+    <!-- También mostramos alert() via JS (útil si quieres que salte en ventana emergente) -->
+    <?php if (!empty($mensaje)): ?>
+    <script>
+        // Mostrar alert (escape seguro)
+        (function(){
+            var msg = <?php echo json_encode($mensaje); ?>;
+            alert(msg);
+        })();
+    </script>
+    <?php endif; ?>
+</body>
+</html>

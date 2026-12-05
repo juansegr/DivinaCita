@@ -1,0 +1,82 @@
+<?php
+include("conectar.php");
+
+$db = $conn ?? $conexion ?? $mysqli ?? $link ?? null;
+if (!$db) die("Error de conexión.");
+$db->set_charset('utf8mb4');
+
+$mensaje = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $correo = $_POST["correo"] ?? "";
+    $token  = $_POST["token"] ?? "";
+    $pw1    = $_POST["nueva_clave"] ?? "";
+    $pw2    = $_POST["confirmar_clave"] ?? "";
+
+    if ($pw1 !== $pw2) {
+        $mensaje = "Las contraseñas no coinciden.";
+    } elseif (strlen($pw1) < 8) {
+        $mensaje = "La contraseña debe tener al menos 8 caracteres.";
+    } else {
+        // Verificar token
+        $sql = "SELECT * FROM recuperar WHERE correo=? AND token=? AND expira > NOW()";
+        $stmt = $db->prepare($sql);
+        $stmt->bind_param("ss", $correo, $token);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        if ($res->num_rows > 0) {
+            // Actualizar clave
+            $hash = password_hash($pw1, PASSWORD_DEFAULT);
+            $upd = $db->prepare("UPDATE usuarios SET clave=? WHERE correo=?");
+            $upd->bind_param("ss", $hash, $correo);
+            $upd->execute();
+            $upd->close();
+
+            // Eliminar token usado
+            $del = $db->prepare("DELETE FROM recuperar WHERE correo=?");
+            $del->bind_param("s", $correo);
+            $del->execute();
+            $del->close();
+
+            $mensaje = "Contraseña actualizada con éxito. Ya puedes iniciar sesión.";
+        } else {
+            $mensaje = "El enlace es inválido o ya expiró.";
+        }
+        $stmt->close();
+    }
+}
+?>
+
+<!DOCTYPE html>
+    <html lang="es">
+    <head>
+    <meta charset="UTF-8">
+    <title>Cambiar contraseña</title>
+    <link rel="icon" href="imagenes/icon.ico">
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-image: url('imagenes/salon.jpg');
+        background-size: cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    .container {
+        background: rgba(255,255,255,0.95);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        width: 350px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>Cambiar contraseña</h2>
+    <p><?= htmlspecialchars($mensaje) ?></p>
+    <a href="login.php">Ir al login</a>
+</div>
+</body>
+</html>
